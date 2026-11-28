@@ -31,7 +31,6 @@ BOM 과 배선 주의사항은 [`docs/hardware.md`](./docs/hardware.md).
 
 ```mermaid
 stateDiagram-v2
-    direction LR
     [*] --> IDLE
     IDLE --> PREHEAT: 시작 버튼, 130도 미만
     IDLE --> MIST_ANN: 시작 버튼, 130도 이상
