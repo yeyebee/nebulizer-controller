@@ -1,0 +1,14 @@
+# Windows 로컬 ↔ Linux/CI 혼용 대비. 텍스트는 항상 LF 로 통일.
+* text=auto eol=lf
+
+*.cpp text eol=lf
+*.h   text eol=lf
+*.ino text eol=lf
+*.md  text eol=lf
+
+# 바이너리
+*.mp3 binary
+*.mp4 binary
+*.gif binary
+*.png binary
+*.jpg binary
