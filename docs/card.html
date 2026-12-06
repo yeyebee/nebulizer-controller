@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>네뷸라이저 결선·동작 카드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one-column bench card. Nano pin map beside a live wiring readout, then the controller front panel beside its state readout, lookup tables below. */
+:root {
+  --bg: #eef1f0;
+  --surface: #ffffff;
+  --fg: #17201e;
+  --muted: #5b6865;
+  --line: #cfd6d4;
+  --accent: #b3402a;
+  --ok: #1f7a52;
+  --warn: #a85a00;
+  --crit: #b3261e;
+  --row: #dcece4;
+  /* drawn objects keep their own colors in both themes */
+  --board: #1c5a8a;
+  --board-deep: #123d5f;
+  --on-board: #ffffff;
+  --pad: #e2b54a;
+  --panel: #2a3033;
+  --on-panel: #e9eeee;
+  --lcd-bg: #1f3fae;
+  --lcd-cell: #2b4ec4;
+  --lcd-fg: #f2f6ff;
+  --font-display: "Space Grotesk", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --font-body: "Inter", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121716; --surface: #1b2220; --fg: #e6ecea; --muted: #9aa8a4; --line: #303b38;
+    --accent: #f0916a; --ok: #55c391; --warn: #e7a04a; --crit: #f2766b; --row: #223930;
+    --board: #2468a0; --board-deep: #163f62; --panel: #232a2d;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #121716; --surface: #1b2220; --fg: #e6ecea; --muted: #9aa8a4; --line: #303b38;
+  --accent: #f0916a; --ok: #55c391; --warn: #e7a04a; --crit: #f2766b; --row: #223930;
+  --board: #2468a0; --board-deep: #163f62; --panel: #232a2d;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  padding: 2rem 16px 3rem;
+}
+.page { max-width: 880px; margin: 0 auto; display: flex; flex-direction: column; gap: 2.25rem; }
+header, .block { display: flex; flex-direction: column; gap: 0.9rem; }
+header { gap: 0.4rem; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 1.9rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--font-display); font-weight: 500; font-size: 1.2rem; margin: 0; }
+h3 { font-family: var(--font-display); font-weight: 500; font-size: 1.05rem; margin: 0; }
+p { margin: 0; }
+.lede, .hint { color: var(--muted); max-width: 62ch; }
+.hint { font-size: 0.88rem; }
+button { font: inherit; color: inherit; }
+button:focus-visible, tbody tr:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.bench { display: flex; flex-wrap: wrap; gap: 1.25rem; align-items: stretch; }
+.bench > * { min-width: 0; }
+
+/* Part chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chipb { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 0.82rem; cursor: pointer; }
+.chipb[aria-pressed="true"] { background: var(--board); border-color: var(--board); color: var(--on-board); font-weight: 600; }
+
+/* Nano pin map */
+.nano {
+  flex: 1 1 330px; max-width: 430px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 2.4rem auto minmax(0, 1fr);
+  grid-template-rows: repeat(15, 1.75rem);
+  align-items: center;
+  padding: 1.7rem 0 0.6rem;
+}
+.pcb { grid-column: 2 / 5; grid-row: 1 / 16; align-self: stretch; background: var(--board); border-radius: 8px; margin: -0.5rem 0; position: relative; }
+.pcb .usb { position: absolute; top: -1.05rem; left: 50%; transform: translateX(-50%); width: 2.5rem; height: 1.5rem; background: #b9c0c4; border-radius: 3px; color: #39424a; font: 500 0.58rem/1.5rem var(--font-mono); text-align: center; }
+.pcb .mcu { position: absolute; left: 50%; top: 46%; width: 1.6rem; height: 1.6rem; background: #171b1e; border-radius: 2px; transform: translate(-50%, -50%) rotate(45deg); }
+.pcb .silk { position: absolute; left: 0; right: 0; bottom: 0.5rem; text-align: center; color: var(--on-board); opacity: 0.7; font: 500 0.55rem var(--font-mono); letter-spacing: 0.12em; }
+.pin {
+  position: relative; z-index: 1; height: 100%;
+  appearance: none; border: 0; background: none; margin: 0; padding: 0 0.4rem;
+  display: flex; align-items: center; gap: 0.35rem;
+  color: var(--on-board); font: 500 0.7rem var(--font-mono);
+}
+.pin.l { grid-column: 2; }
+.pin.r { grid-column: 4; flex-direction: row-reverse; }
+.pin::before { content: ""; flex: none; width: 0.72rem; height: 0.72rem; border-radius: 50%; background: var(--pad); box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.28); }
+button.pin { cursor: pointer; }
+span.pin { color: rgba(255, 255, 255, 0.55); }
+span.pin::before { background: var(--board-deep); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+button.pin[aria-pressed="true"] { font-weight: 700; }
+button.pin[aria-pressed="true"]::before { background: #ffffff; box-shadow: 0 0 0 3px var(--pad); }
+.conn { appearance: none; border: 0; background: none; margin: 0; padding: 0 0.5rem; font-size: 0.78rem; color: var(--muted); white-space: nowrap; }
+button.conn { cursor: pointer; }
+.conn.l { grid-column: 1; justify-self: end; }
+.conn.r { grid-column: 5; justify-self: start; }
+.conn.on { color: var(--accent); font-weight: 600; }
+
+/* Readouts */
+.readout { flex: 1 1 300px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.8rem; }
+.code { font-family: var(--font-mono); font-size: 0.85rem; color: var(--muted); }
+.wire { margin: 0; font: 500 0.82rem/1.7 var(--font-mono); background: var(--bg); border-radius: 6px; padding: 0.6rem 0.75rem; overflow-x: auto; white-space: pre; }
+.notes { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.9rem; }
+.readout dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.2rem; align-items: baseline; }
+.readout dt { color: var(--muted); font-size: 0.85rem; }
+.readout dd { margin: 0; font-family: var(--font-mono); font-size: 0.92rem; text-align: right; }
+dd.on { color: var(--ok); font-weight: 700; }
+dd.off { color: var(--muted); }
+dd.voice { font-family: var(--font-body); font-size: 0.9rem; }
+.pill { align-self: flex-start; font-size: 0.8rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; border: 1px solid currentColor; color: var(--muted); }
+.pill.heat { color: var(--warn); }
+.pill.run { color: var(--ok); }
+.pill.err { color: var(--crit); }
+
+/* Controller front panel */
+.panel { flex: 0 1 340px; align-self: flex-start; background: var(--panel); color: var(--on-panel); border-radius: 10px; padding: 0.9rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.panel-top { display: flex; justify-content: space-between; align-items: center; font: 500 0.72rem var(--font-mono); letter-spacing: 0.08em; }
+.led-wrap { display: flex; align-items: center; gap: 0.5rem; letter-spacing: 0; }
+.led { width: 0.95rem; height: 0.95rem; border-radius: 50%; background: var(--led, #f7f7f2); box-shadow: 0 0 10px 2px var(--led, #f7f7f2); }
+.led.dark { background: #555c5f; box-shadow: none; }
+.lcd { background: var(--lcd-bg); border-radius: 4px; padding: 0.55rem 0.6rem; display: flex; flex-direction: column; gap: 3px; }
+.lcd-row { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.lcd-row span { background: var(--lcd-cell); color: var(--lcd-fg); font: 500 0.95rem/1.55 var(--font-mono); text-align: center; white-space: pre; }
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
+.key { appearance: none; border: 0; background: none; padding: 0; cursor: pointer; color: var(--on-panel); display: flex; flex-direction: column; align-items: center; gap: 0.3rem; font-size: 0.78rem; }
+.key-cap { width: 2.5rem; height: 2.5rem; border-radius: 50%; background: #d8dcdc; box-shadow: 0 3px 0 #8d9495; display: block; }
+.key.stop .key-cap { background: #c4372f; box-shadow: 0 3px 0 #8a211b; }
+.key:active .key-cap { transform: translateY(2px); box-shadow: 0 1px 0 #8d9495; }
+.key.stop:active .key-cap { box-shadow: 0 1px 0 #8a211b; }
+.key small { font: 500 0.66rem var(--font-mono); opacity: 0.7; }
+.key:focus-visible { outline-color: var(--on-panel); }
+
+/* Simulator controls */
+.ctl { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
+.ctl input[type="range"] { flex: 1 1 8rem; min-width: 6rem; accent-color: var(--accent); }
+.ctl output { font-family: var(--font-mono); color: var(--fg); min-width: 7.5rem; text-align: right; }
+.ctl label { display: inline-flex; align-items: center; gap: 0.35rem; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 0.15rem 0.6rem; font-family: var(--font-mono); font-size: 0.8rem; cursor: pointer; color: var(--fg); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--board); color: var(--on-board); }
+.reset { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 0.2rem 0.7rem; font-size: 0.82rem; cursor: pointer; color: var(--fg); }
+.log { margin: 0; min-height: 8.6em; font: 500 0.74rem/1.45 var(--font-mono); color: var(--muted); background: var(--bg); border-radius: 6px; padding: 0.55rem 0.7rem; overflow-x: auto; white-space: pre; }
+
+/* Tables */
+.tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.25rem; }
+.tables section { min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.scroll { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { padding: 0.4rem 0.75rem; text-align: left; white-space: nowrap; }
+th { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
+td { font-size: 0.85rem; border-bottom: 1px solid var(--line); }
+td.m { font-family: var(--font-mono); }
+tbody tr:last-child td { border-bottom: 0; }
+tbody tr.on td { background: var(--row); font-weight: 600; }
+#tb-pins tr { cursor: pointer; }
+
+footer { color: var(--muted); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 0.9rem; display: flex; flex-direction: column; gap: 0.3rem; }
+footer a { color: inherit; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>네뷸라이저 결선·동작 카드</h1>
+    <p class="lede">Arduino Nano 로 만든 네뷸라이저 컨트롤러의 핀 결선과 동작 순서입니다. 핀이나 부품을 누르면 연결 방법이 나오고, 아래 버튼을 눌러 보면 LCD · 상태등 · 출력이 펌웨어와 같은 순서로 바뀝니다.</p>
+  </header>
+
+  <section class="block" aria-labelledby="h-wire">
+    <h2 id="h-wire">핀 결선</h2>
+    <div class="chips" id="chips" role="group" aria-label="부품 선택"></div>
+    <div class="bench">
+      <div class="nano" id="nano" role="group" aria-label="Arduino Nano 핀 배치. USB 가 위쪽"></div>
+      <div class="readout" aria-live="polite">
+        <div class="code" id="p-pins"></div>
+        <h3 id="p-name"></h3>
+        <pre class="wire" id="p-wire"></pre>
+        <ul class="notes" id="p-notes"></ul>
+      </div>
+    </div>
+    <p class="hint">화살표는 신호 방향입니다. 버튼과 센서는 Nano 로 들어오고, 릴레이 · 팬 · 조명 · RGB 는 Nano 에서 나갑니다.</p>
+  </section>
+
+  <section class="block" aria-labelledby="h-sim">
+    <h2 id="h-sim">동작 시뮬레이터</h2>
+    <div class="bench">
+      <div class="panel" role="group" aria-label="컨트롤러 전면">
+        <div class="panel-top">
+          <span>NEBULIZER</span>
+          <span class="led-wrap"><span id="led-name">흰색</span><span class="led" id="led"></span></span>
+        </div>
+        <div class="lcd" id="lcd" role="img" aria-label="LCD">
+          <div class="lcd-row" id="lcd-0"></div>
+          <div class="lcd-row" id="lcd-1"></div>
+        </div>
+        <div class="keys">
+          <button class="key" type="button" data-key="T1"><span class="key-cap"></span>타이머1<small>D2 · 60초</small></button>
+          <button class="key" type="button" data-key="T2"><span class="key-cap"></span>타이머2<small>D3 · 120초</small></button>
+          <button class="key" type="button" data-key="CONT"><span class="key-cap"></span>연속<small>D5</small></button>
+          <button class="key stop" type="button" data-key="STOP"><span class="key-cap"></span>종료<small>D6</small></button>
+        </div>
+      </div>
+
+      <div class="readout">
+        <span class="pill" id="st-pill">IDLE 대기</span>
+        <dl>
+          <dt>릴레이 1 · 2 (A1 · A2)</dt><dd id="o-relay" class="off">OFF</dd>
+          <dt>팬 (D12)</dt><dd id="o-fan" class="off">OFF</dd>
+          <dt>조명 (A3)</dt><dd id="o-light" class="off">OFF</dd>
+          <dt>안내 음성</dt><dd id="o-voice" class="voice off">없음</dd>
+        </dl>
+        <div class="ctl">
+          <label for="temp">센서 온도</label>
+          <input id="temp" type="range" min="0" max="230" step="1" value="20">
+          <output id="temp-out" for="temp">20℃ · COLD</output>
+        </div>
+        <div class="ctl">
+          <span>배속</span>
+          <span class="seg" id="seg" role="group" aria-label="시간 배속">
+            <button type="button" data-speed="1" aria-pressed="false">1×</button>
+            <button type="button" data-speed="5" aria-pressed="true">5×</button>
+            <button type="button" data-speed="20" aria-pressed="false">20×</button>
+          </span>
+          <label for="opt-ntc"><input id="opt-ntc" type="checkbox"> NTC 단선</label>
+          <label for="opt-df"><input id="opt-df" type="checkbox"> DFPlayer 없음</label>
+          <button class="reset" id="reset" type="button">처음 상태로</button>
+        </div>
+        <pre class="log" id="log" aria-label="시리얼 로그"></pre>
+      </div>
+    </div>
+    <p class="hint">목표 온도는 130℃ 입니다. 동작 중에는 온도가 계속 올라 센서가 잴 수 있는 202℃ 를 넘어가는데, 그 구간도 HOT 으로 취급합니다. 끝난 직후 다시 누르면 예열을 건너뜁니다.</p>
+  </section>
+
+  <div class="tables">
+    <section>
+      <h2>상태별 표시와 출력</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>상태</th><th>RGB</th><th>릴레이</th><th>팬</th><th>조명</th></tr></thead>
+          <tbody id="tb-state">
+            <tr data-st="IDLE"><td>IDLE 대기</td><td>흰색</td><td>OFF</td><td>OFF</td><td>OFF</td></tr>
+            <tr data-st="PREHEAT"><td>PREHEAT 예열</td><td>빨강</td><td>ON</td><td>ON</td><td>OFF</td></tr>
+            <tr data-st="MIST_ANN"><td>MIST_ANN 분무 안내</td><td>초록</td><td>ON</td><td>ON</td><td>ON</td></tr>
+            <tr data-st="MIST"><td>MIST 분무</td><td>초록</td><td>ON</td><td>ON</td><td>ON</td></tr>
+            <tr data-st="FAULT"><td>FAULT 오류</td><td>빨강 깜빡임</td><td>OFF</td><td>OFF</td><td>OFF</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <h2>핀 결선표</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>핀</th><th>방향</th><th>연결</th><th>비고</th></tr></thead>
+          <tbody id="tb-pins"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Arduino Nano (ATmega328P) 기준이고, 핀 번호와 LCD 문구는 펌웨어 main.cpp 와 같습니다. 시뮬레이터의 온도 변화는 빠르게 돌린 임의 모델이라 실제 가열 속도와 다릅니다.</p>
+    <p>팬과 조명은 MOSFET 이나 트랜지스터를 거쳐 연결합니다. 펌웨어에는 과열 차단이 없으므로 가열부에는 온도 퓨즈 같은 하드웨어 보호가 따로 있어야 합니다.</p>
+    <p>펌웨어와 개발 로그 <a href="https://github.com/yeyebee/nebulizer-controller">github.com/yeyebee/nebulizer-controller</a> · 2026-12-06</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var qsa = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
+
+  /* ---------------- 핀 결선 ---------------- */
+  var LEFT  = ["D13", "3V3", "REF", "A0", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "5V", "RST", "GND", "VIN"];
+  var RIGHT = ["D12", "D11", "D10", "D9", "D8", "D7", "D6", "D5", "D4", "D3", "D2", "GND", "RST", "RX0", "TX1"];
+  var PIN = {
+    D2:  { part: "btn",   dir: "in",  label: "타이머1",  note: "버튼 반대쪽은 GND, 내부 풀업" },
+    D3:  { part: "btn",   dir: "in",  label: "타이머2",  note: "버튼 반대쪽은 GND, 내부 풀업" },
+    D4:  { part: "df",    dir: "in",  label: "DF BUSY",  note: "LOW = 재생 중" },
+    D5:  { part: "btn",   dir: "in",  label: "연속",     note: "내부 풀업" },
+    D6:  { part: "btn",   dir: "in",  label: "종료",     note: "내부 풀업" },
+    D7:  { part: "rgb",   dir: "out", label: "RGB B",    note: "" },
+    D8:  { part: "rgb",   dir: "out", label: "RGB G",    note: "" },
+    D9:  { part: "rgb",   dir: "out", label: "RGB R",    note: "" },
+    D10: { part: "df",    dir: "in",  label: "DF TX",    note: "SoftwareSerial RX" },
+    D11: { part: "df",    dir: "out", label: "DF RX",    note: "1kΩ 직렬" },
+    D12: { part: "fan",   dir: "out", label: "팬",       note: "HIGH = ON" },
+    D13: { part: "d13",   dir: "",    label: "비움",     note: "부팅 때 깜빡이는 핀" },
+    A0:  { part: "ntc",   dir: "in",  label: "NTC",      note: "분압 중점" },
+    A1:  { part: "relay", dir: "out", label: "릴레이 1", note: "LOW = ON" },
+    A2:  { part: "relay", dir: "out", label: "릴레이 2", note: "LOW = ON" },
+    A3:  { part: "light", dir: "out", label: "조명",     note: "HIGH = ON" },
+    A4:  { part: "lcd",   dir: "bus", label: "LCD SDA",  note: "I2C" },
+    A5:  { part: "lcd",   dir: "bus", label: "LCD SCL",  note: "I2C" },
+    RX0: { part: "usb",   dir: "",    label: "USB 시리얼", note: "" },
+    TX1: { part: "usb",   dir: "",    label: "USB 시리얼", note: "" }
+  };
+  var STATIC = { "5V": "모듈 전원", "GND": "공통 GND" };
+  var DIR_TEXT = { "in": "입력", "out": "출력", "bus": "I2C", "": "–" };
+
+  var PARTS = [
+    { id: "ntc", chip: "NTC", name: "NTC 서미스터 10kΩ (B3950)", pins: ["A0"],
+      wire: ["5V ── NTC ──┬── A0", "            └── 9.1kΩ ── GND"],
+      notes: ["NTC 가 5V 쪽에 있습니다. 뜨거워질수록 A0 전압이 올라갑니다.",
+              "반대로 달면 가열할수록 온도가 내려가는 것처럼 읽힙니다. 그때는 NTC_ON_HIGH_SIDE 를 0 으로 바꿉니다.",
+              "고정 저항값은 코드의 NTC_R_SERIES 와 같아야 합니다."] },
+    { id: "btn", chip: "버튼 ×4", name: "택트 스위치 4개", pins: ["D2", "D3", "D5", "D6"],
+      wire: ["D2 ── 타이머1 ── GND", "D3 ── 타이머2 ── GND", "D5 ── 연속 ── GND", "D6 ── 종료 ── GND"],
+      notes: ["내부 풀업을 쓰므로 외부 저항이 없습니다. 누르면 LOW 입니다.",
+              "타이머1 · 타이머2 · 연속은 누르는 즉시 시퀀스를 시작하고, 종료는 어느 단계에서든 멈춥니다."] },
+    { id: "relay", chip: "릴레이", name: "릴레이 모듈 2채널", pins: ["A1", "A2"],
+      wire: ["A1 ── IN1", "A2 ── IN2", "VCC · GND ── 5V 전원"],
+      notes: ["LOW = ON 모듈 기준입니다. HIGH = ON 모듈이면 RELAY_ACTIVE_LOW 를 0 으로 바꿉니다.",
+              "두 채널은 항상 같이 켜지고 같이 꺼집니다. 시퀀스가 시작될 때 켜지고 끝날 때 꺼집니다.",
+              "부팅 때 릴레이가 튀지 않도록 OFF 레벨을 먼저 쓰고 나서 출력으로 바꿉니다."] },
+    { id: "fan", chip: "팬", name: "팬", pins: ["D12"],
+      wire: ["D12 ── MOSFET 게이트 ── 팬"],
+      notes: ["HIGH = ON 입니다. Nano 핀에 직접 물리지 않습니다.", "시퀀스가 도는 동안 켜져 있습니다."] },
+    { id: "light", chip: "조명", name: "조명", pins: ["A3"],
+      wire: ["A3 ── MOSFET 게이트 ── 조명"],
+      notes: ["HIGH = ON 입니다.", "분무 안내가 시작될 때 켜지고 시퀀스가 끝날 때 꺼집니다."] },
+    { id: "rgb", chip: "RGB", name: "RGB LED 모듈", pins: ["D9", "D8", "D7"],
+      wire: ["D9 ── R", "D8 ── G", "D7 ── B", "GND ── 공통(−)"],
+      notes: ["공통 캐소드 기준입니다. 공통 애노드면 LED_COMMON_ANODE 를 1 로 바꿉니다.",
+              "대기 흰색, 예열 빨강, 분무 초록, 오류는 빨강 깜빡임입니다."] },
+    { id: "lcd", chip: "LCD", name: "1602 LCD (I2C 백팩)", pins: ["A4", "A5"],
+      wire: ["A4 ── SDA", "A5 ── SCL", "VCC · GND ── 5V 전원"],
+      notes: ["주소는 0x27 이고, 화면이 안 나오면 0x3F 를 넣어 봅니다.",
+              "병렬 연결은 6핀이 필요해서 핀이 모자랍니다. I2C 로 두 핀만 씁니다."] },
+    { id: "df", chip: "DFPlayer", name: "DFPlayer Mini", pins: ["D10", "D11", "D4"],
+      wire: ["D10 ── TX", "D11 ── 1kΩ ── RX", "D4  ── BUSY", "VCC · GND ── 5V 전원", "SPK1 · SPK2 ── 스피커"],
+      notes: ["SD 카드는 FAT32 로 포맷하고 mp3 폴더에 0001 ~ 0003.mp3 를 넣습니다.",
+              "BUSY 는 안내 음성이 끝났는지 확인하는 보조 신호입니다.",
+              "연결에 실패해도 멈추지 않습니다. 음성 없이 동작하면서 10초마다 다시 연결을 시도합니다."] },
+    { id: "d13", chip: "D13", name: "D13 은 비워 둡니다", pins: ["D13"],
+      wire: [],
+      notes: ["리셋 직후 부트로더가 깜빡이는 핀입니다. 릴레이나 조명을 물리면 전원을 넣을 때마다 출력이 튑니다.",
+              "쓸 수 있는 18핀 가운데 17핀을 쓰고 이 핀 하나가 남습니다."] },
+    { id: "usb", chip: "시리얼", name: "USB 시리얼 (115200)", pins: ["RX0", "TX1"],
+      wire: ["a = 타이머1   b = 타이머2", "c = 연속      d = 종료", "i = 상태 출력"],
+      notes: ["시리얼 모니터에서 a · b · c · d 를 보내면 버튼 4개를 누른 것과 같습니다.",
+              "5초마다 온도와 ADC 원시값이 출력됩니다. 배선 문제인지 상수 문제인지 가를 때 씁니다."] }
+  ];
+  var PART = {};
+  PARTS.forEach(function (p) { PART[p.id] = p; });
+
+  function arrow(side, dir) {
+    if (dir === "bus") return "↔";
+    if (dir === "") return "";
+    if (side === "l") return dir === "in" ? "→" : "←";
+    return dir === "in" ? "←" : "→";
+  }
+
+  function buildNano() {
+    var host = $("nano");
+    var pcb = document.createElement("div");
+    pcb.className = "pcb";
+    pcb.setAttribute("aria-hidden", "true");
+    pcb.innerHTML = '<span class="usb">USB</span><span class="mcu"></span><span class="silk">NANO</span>';
+    host.appendChild(pcb);
+
+    function addSide(names, side) {
+      names.forEach(function (name, i) {
+        var info = PIN[name];
+        var row = String(i + 1);
+        var pin = document.createElement(info ? "button" : "span");
+        pin.className = "pin " + side;
+        pin.style.gridRow = row;
+        pin.textContent = name;
+        var text = info ? info.label : (STATIC[name] || "");
+        if (info) {
+          pin.type = "button";
+          pin.setAttribute("data-part", info.part);
+          pin.setAttribute("aria-pressed", "false");
+          pin.setAttribute("aria-label", name + " " + info.label);
+          pin.addEventListener("click", function () { selectPart(info.part); });
+          var a = arrow(side, info.dir);
+          text = side === "l" ? (text + (a ? " " + a : "")) : ((a ? a + " " : "") + text);
+        }
+        host.appendChild(pin);
+        if (!text) return;
+        var conn = document.createElement(info ? "button" : "span");
+        conn.className = "conn " + side;
+        conn.style.gridRow = row;
+        conn.textContent = text;
+        if (info) {
+          conn.type = "button";
+          conn.tabIndex = -1;
+          conn.setAttribute("aria-hidden", "true");
+          conn.setAttribute("data-part", info.part);
+          conn.addEventListener("click", function () { selectPart(info.part); });
+        }
+        host.appendChild(conn);
+      });
+    }
+    addSide(LEFT, "l");
+    addSide(RIGHT, "r");
+  }
+
+  function buildChips() {
+    var host = $("chips");
+    PARTS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chipb";
+      b.textContent = p.chip;
+      b.setAttribute("data-part", p.id);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { selectPart(p.id); });
+      host.appendChild(b);
+    });
+  }
+
+  function buildPinTable() {
+    var body = $("tb-pins");
+    var order = ["D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11", "D12", "D13", "A0", "A1", "A2", "A3", "A4", "A5"];
+    order.forEach(function (name) {
+      var info = PIN[name];
+      var tr = document.createElement("tr");
+      tr.tabIndex = 0;
+      tr.setAttribute("data-part", info.part);
+      [name, DIR_TEXT[info.dir], info.label, info.note].forEach(function (v, i) {
+        var td = document.createElement("td");
+        if (i === 0) td.className = "m";
+        td.textContent = v;
+        tr.appendChild(td);
+      });
+      var apply = function () { selectPart(info.part); };
+      tr.addEventListener("click", apply);
+      tr.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); apply(); }
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  function selectPart(id) {
+    var p = PART[id];
+    qsa("[data-part]").forEach(function (el) {
+      var on = el.getAttribute("data-part") === id;
+      if (el.hasAttribute("aria-pressed")) el.setAttribute("aria-pressed", on ? "true" : "false");
+      el.classList.toggle("on", on);
+    });
+    $("p-pins").textContent = p.pins.join(" · ");
+    $("p-name").textContent = p.name;
+    var wire = $("p-wire");
+    wire.hidden = p.wire.length === 0;
+    wire.textContent = p.wire.join("\n");
+    var notes = $("p-notes");
+    notes.textContent = "";
+    p.notes.forEach(function (n) {
+      var li = document.createElement("li");
+      li.textContent = n;
+      notes.appendChild(li);
+    });
+  }
+
+  /* ---------------- 동작 시뮬레이터 ---------------- */
+  var TARGET = 130;           // TEMP_TARGET_C
+  var RANGE_MAX = 202;        // 센서가 잴 수 있는 상한
+  var PREHEAT_TIMEOUT = 600;  // PREHEAT_TIMEOUT_SEC
+  var ANN_SEC = 2;            // 안내 음성 한 편의 길이(가정)
+  var AMBIENT = 20;
+  var MODE = {
+    T1:   { lcd: "TIMER1", sec: 60,  log: "타이머1 60초" },
+    T2:   { lcd: "TIMER2", sec: 120, log: "타이머2 120초" },
+    CONT: { lcd: "CONT",   sec: 0,   log: "연속" }
+  };
+  var ST_NAME = { IDLE: "IDLE 대기", PREHEAT: "PREHEAT 예열", MIST_ANN: "MIST_ANN 분무 안내", MIST: "MIST 분무", FAULT: "FAULT 오류" };
+  var ST_PILL = { IDLE: "pill", PREHEAT: "pill heat", MIST_ANN: "pill run", MIST: "pill run", FAULT: "pill err" };
+
+  var S;
+  var speed = 5;
+  var dragging = false;
+  var lines = [];
+  var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function fresh() {
+    return { st: "IDLE", mode: "T1", fault: "", now: 0, stStart: 0, stReal: 0, preheated: false,
+             annUntil: 0, voice: "", temp: AMBIENT, ntcOpen: false, dfOut: false };
+  }
+
+  function running() { return S.st === "PREHEAT" || S.st === "MIST_ANN" || S.st === "MIST"; }
+  function reached() { return !S.ntcOpen && S.temp >= TARGET; }
+  function annDone() { return S.now >= S.annUntil; }
+  function tempText() {
+    if (S.ntcOpen) return "센서 이상(단선)";
+    if (S.temp >= RANGE_MAX) return "측정 범위 초과(뜨거움)";
+    return S.temp.toFixed(1) + "도";
+  }
+  function log(s) { lines.push(s); if (lines.length > 6) lines.shift(); }
+  function enter(st) { S.st = st; S.stStart = S.now; S.stReal = performance.now(); }
+
+  function announce(text) {
+    if (S.dfOut) { S.voice = ""; S.annUntil = S.now; return; }
+    S.voice = text;
+    S.annUntil = S.now + ANN_SEC;
+  }
+
+  function start(mode) {
+    if (S.st !== "IDLE") { log("[RUN] 동작/오류 중 - 종료 버튼만 유효"); return; }
+    if (S.ntcOpen) { log("[RUN] 시작 불가 - NTC 센서 단선/배선 확인"); return; }
+    S.mode = mode;
+    S.preheated = false;
+    log("[RUN] 시작 (버튼) " + MODE[mode].log);
+    if (!reached()) {
+      enter("PREHEAT");
+      log("[RUN] 예열 시작, 현재 " + tempText());
+      announce("예열을 시작합니다.");
+    } else {
+      log("[RUN] 예열 생략, 현재 " + tempText());
+      startMistAnnounce();
+    }
+  }
+  function startMistAnnounce() { enter("MIST_ANN"); announce("분무를 시작합니다."); }
+  function startMist() {
+    enter("MIST");
+    log("[RUN] 분무 시작 " + (S.mode === "CONT" ? "(연속)" : MODE[S.mode].sec + "초"));
+  }
+  function stop(reason) {
+    if (S.st === "IDLE") return;
+    var wasFault = S.st === "FAULT";
+    enter("IDLE");
+    S.fault = "";
+    S.annUntil = S.now;
+    if (wasFault) { log("[ERR] 오류 해제"); S.voice = ""; return; }
+    log("[RUN] 종료 (" + reason + ")");
+    S.voice = S.dfOut ? "" : "분무를 종료합니다.";
+  }
+  function enterFault(f) {
+    var was = running();
+    enter("FAULT");
+    S.fault = f;
+    S.annUntil = S.now;
+    log("[ERR] " + (f === "SENSOR" ? "NTC 센서 단선" : "예열 시간 초과") + " - 모든 출력 OFF");
+    S.voice = (was && !S.dfOut) ? "분무를 종료합니다." : "";
+  }
+
+  function updateRun() {
+    if (S.st === "PREHEAT") {
+      if (!S.preheated) {
+        if (S.ntcOpen) { enterFault("SENSOR"); return; }
+        if (reached()) { S.preheated = true; log("[RUN] 예열 완료 " + tempText()); }
+        else if (S.now - S.stStart >= PREHEAT_TIMEOUT) { enterFault("PREHEAT"); return; }
+      }
+      if (S.preheated && annDone()) startMistAnnounce();
+    } else if (S.st === "MIST_ANN") {
+      if (annDone()) startMist();
+    } else if (S.st === "MIST") {
+      if (S.mode !== "CONT" && S.now - S.stStart >= MODE[S.mode].sec) stop("시간 완료");
+    }
+  }
+
+  function p2(n) { return (n < 10 ? "0" : "") + n; }
+  function pad(s, n) { return (s + "                ").slice(0, n); }
+  function lcdText() {
+    var ts = reached() ? " HOT" : (S.ntcOpen ? " ---" : "COLD");
+    var name = pad(MODE[S.mode].lcd, 6);
+    var l1, l2;
+    if (S.st === "IDLE") {
+      l1 = S.ntcOpen ? "NTC ERROR" : (S.dfOut ? "READY DFERR " : "READY       ") + ts;
+      l2 = "T1 1:00 T2 2:00";
+    } else if (S.st === "PREHEAT") {
+      l1 = name + "   PREHEAT";
+      var dots = reduceMotion ? 3 : Math.floor((performance.now() - S.stReal) / 600) % 3 + 1;
+      l2 = "HEATING" + "...".slice(0, dots);
+    } else if (S.st === "FAULT") {
+      l1 = "ERROR (STOP=CLR)";
+      l2 = S.fault === "SENSOR" ? "NTC SENSOR" : "PREHEAT TIMEOUT";
+    } else {
+      l1 = name + "      MIST";
+      var el = S.st === "MIST" ? S.now - S.stStart : 0;
+      if (S.mode === "CONT") {
+        var s = Math.floor(el);
+        l2 = "RUN " + ("  " + Math.min(Math.floor(s / 60), 999)).slice(-3) + ":" + p2(s % 60) + " " + ts;
+      } else {
+        var left = Math.max(0, Math.ceil(MODE[S.mode].sec - el));
+        l2 = "LEFT " + p2(Math.floor(left / 60)) + ":" + p2(left % 60) + " " + ts;
+      }
+    }
+    return [pad(l1, 16), pad(l2, 16)];
+  }
+
+  var cells = [[], []];
+  function buildLcd() {
+    [0, 1].forEach(function (r) {
+      var row = $("lcd-" + r);
+      for (var i = 0; i < 16; i++) {
+        var c = document.createElement("span");
+        c.textContent = " ";
+        row.appendChild(c);
+        cells[r].push(c);
+      }
+    });
+  }
+  function setOut(id, on) {
+    var el = $(id);
+    el.textContent = on ? "ON" : "OFF";
+    el.className = on ? "on" : "off";
+  }
+
+  function render() {
+    var t = lcdText();
+    [0, 1].forEach(function (r) {
+      for (var i = 0; i < 16; i++) {
+        var ch = t[r].charAt(i);
+        if (cells[r][i].textContent !== ch) cells[r][i].textContent = ch;
+      }
+    });
+    $("lcd").setAttribute("aria-label", "LCD: " + t[0].trim() + " / " + t[1].trim());
+
+    var led = $("led"), ledName = "흰색", color = "#f7f7f2", dark = false;
+    if (S.st === "PREHEAT") { ledName = "빨강"; color = "#ff453a"; }
+    else if (S.st === "MIST_ANN" || S.st === "MIST") { ledName = "초록"; color = "#34d058"; }
+    else if (S.st === "FAULT") {
+      ledName = "빨강 깜빡임"; color = "#ff453a";
+      dark = !reduceMotion && (performance.now() % 400) >= 200;
+    }
+    led.style.setProperty("--led", color);
+    led.className = dark ? "led dark" : "led";
+    $("led-name").textContent = ledName;
+
+    var pill = $("st-pill");
+    pill.className = ST_PILL[S.st];
+    pill.textContent = ST_NAME[S.st];
+    setOut("o-relay", running());
+    setOut("o-fan", running());
+    setOut("o-light", S.st === "MIST_ANN" || S.st === "MIST");
+    var voice = $("o-voice");
+    if (S.dfOut) { voice.textContent = "DFPlayer 없음, 생략"; voice.className = "voice off"; }
+    else if (S.voice) { voice.textContent = "“" + S.voice + "”"; voice.className = "voice"; }
+    else { voice.textContent = "없음"; voice.className = "voice off"; }
+
+    if (!dragging) $("temp").value = String(Math.round(S.temp));
+    var out;
+    if (S.ntcOpen) out = "단선 · ---";
+    else if (S.temp >= RANGE_MAX) out = "202℃ 초과 · HOT";
+    else out = Math.round(S.temp) + "℃ · " + (reached() ? "HOT" : "COLD");
+    $("temp-out").textContent = out;
+
+    qsa("#tb-state tr").forEach(function (tr) { tr.classList.toggle("on", tr.getAttribute("data-st") === S.st); });
+    $("log").textContent = lines.join("\n");
+  }
+
+  var last = performance.now();
+  function tick() {
+    var nowReal = performance.now();
+    var dt = Math.min(0.5, (nowReal - last) / 1000) * speed;
+    last = nowReal;
+    S.now += dt;
+    if (!dragging) {
+      if (running()) S.temp = Math.min(230, S.temp + 1.5 * dt);
+      else S.temp += (AMBIENT - S.temp) * (1 - Math.exp(-dt / 60));
+    }
+    updateRun();
+    render();
+  }
+
+  function reset() {
+    S = fresh();
+    lines = ["=== 네뷸라이저 컨트롤러 ===", "명령: a=타이머1, b=타이머2, c=연속, d=종료"];
+    $("opt-ntc").checked = false;
+    $("opt-df").checked = false;
+    render();
+  }
+
+  buildNano();
+  buildChips();
+  buildPinTable();
+  buildLcd();
+  selectPart("ntc");
+  reset();
+
+  qsa(".key").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var k = b.getAttribute("data-key");
+      if (k === "STOP") stop("버튼"); else start(k);
+      render();
+    });
+  });
+  $("temp").addEventListener("input", function () { dragging = true; S.temp = parseFloat($("temp").value); render(); });
+  $("temp").addEventListener("change", function () { dragging = false; });
+  $("temp").addEventListener("blur", function () { dragging = false; });
+  qsa("#seg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      speed = parseFloat(b.getAttribute("data-speed"));
+      qsa("#seg button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+    });
+  });
+  $("opt-ntc").addEventListener("change", function () { S.ntcOpen = $("opt-ntc").checked; render(); });
+  $("opt-df").addEventListener("change", function () { S.dfOut = $("opt-df").checked; render(); });
+  $("reset").addEventListener("click", reset);
+  setInterval(tick, 100);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 648" width="860" height="648" role="img" aria-label="네뷸라이저 컨트롤러 핀 결선도. Arduino Nano 의 D2~D12, A0~A5 에 버튼, 센서, 릴레이, 팬, 조명, RGB, LCD, DFPlayer 를 연결한다.">
+<rect x="0.5" y="0.5" width="859" height="647" rx="12" fill="#ffffff" stroke="#cfd6d4"/>
+<text x="28" y="40" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="19" font-weight="700" fill="#17201e">네뷸라이저 컨트롤러 핀 결선</text>
+<text x="28" y="62" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12.5" fill="#5b6865">Arduino Nano, USB 가 위쪽. 화살표는 신호 방향이다.</text>
+<rect x="404" y="72" width="52" height="40" rx="3" fill="#b9c0c4"/>
+<rect x="350" y="94" width="160" height="468" rx="10" fill="#1c5a8a"/>
+<text x="430" y="87" text-anchor="middle" font-family="Consolas,Menlo,'Courier New',monospace" font-size="10" font-weight="700" fill="#39424a">USB</text>
+<rect x="413" y="296" width="34" height="34" rx="2" fill="#171b1e" transform="rotate(45 430 313)"/>
+<text x="430" y="550" text-anchor="middle" font-family="Consolas,Menlo,'Courier New',monospace" font-size="10" font-weight="700" fill="#ffffff" opacity="0.7" letter-spacing="2">NANO</text>
+<circle cx="364" cy="118" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="122" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D13</text>
+<line x1="344" y1="118" x2="304" y2="118" stroke="#8a9492" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="294" y="117" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#5b6865">비움</text>
+<text x="294" y="130" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">부팅 때 깜빡이는 핀</text>
+<circle cx="364" cy="148" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="377" y="152" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">3V3</text>
+<circle cx="364" cy="178" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="377" y="182" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">REF</text>
+<circle cx="364" cy="208" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="212" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">A0</text>
+<line x1="344" y1="208" x2="304" y2="208" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="344,208 336,204 336,212" fill="#1c5a8a"/>
+<text x="294" y="207" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">NTC 분압 중점</text>
+<text x="294" y="220" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">5V ─ NTC ─ A0 ─ 9.1kΩ ─ GND</text>
+<circle cx="364" cy="238" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="242" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">A1</text>
+<line x1="344" y1="238" x2="304" y2="238" stroke="#b3402a" stroke-width="2"/>
+<polygon points="304,238 312,234 312,242" fill="#b3402a"/>
+<text x="294" y="237" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">릴레이 1</text>
+<text x="294" y="250" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">LOW = ON</text>
+<circle cx="364" cy="268" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="272" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">A2</text>
+<line x1="344" y1="268" x2="304" y2="268" stroke="#b3402a" stroke-width="2"/>
+<polygon points="304,268 312,264 312,272" fill="#b3402a"/>
+<text x="294" y="267" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">릴레이 2</text>
+<text x="294" y="280" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">LOW = ON</text>
+<circle cx="364" cy="298" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="302" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">A3</text>
+<line x1="344" y1="298" x2="304" y2="298" stroke="#b3402a" stroke-width="2"/>
+<polygon points="304,298 312,294 312,302" fill="#b3402a"/>
+<text x="294" y="297" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">조명</text>
+<text x="294" y="310" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">MOSFET 경유, HIGH = ON</text>
+<circle cx="364" cy="328" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="332" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">A4</text>
+<line x1="344" y1="328" x2="304" y2="328" stroke="#1f7a52" stroke-width="2"/>
+<polygon points="344,328 336,324 336,332" fill="#1f7a52"/>
+<polygon points="304,328 312,324 312,332" fill="#1f7a52"/>
+<text x="294" y="327" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">LCD SDA</text>
+<text x="294" y="340" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">1602 LCD, I2C 0x27</text>
+<circle cx="364" cy="358" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="362" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">A5</text>
+<line x1="344" y1="358" x2="304" y2="358" stroke="#1f7a52" stroke-width="2"/>
+<polygon points="344,358 336,354 336,362" fill="#1f7a52"/>
+<polygon points="304,358 312,354 312,362" fill="#1f7a52"/>
+<text x="294" y="362" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">LCD SCL</text>
+<circle cx="364" cy="388" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="377" y="392" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">A6</text>
+<circle cx="364" cy="418" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="377" y="422" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">A7</text>
+<circle cx="364" cy="448" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="452" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">5V</text>
+<line x1="344" y1="448" x2="304" y2="448" stroke="#8a9492" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="294" y="452" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#5b6865">모듈 전원</text>
+<circle cx="364" cy="478" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="377" y="482" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">RST</text>
+<circle cx="364" cy="508" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="377" y="512" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">GND</text>
+<line x1="344" y1="508" x2="304" y2="508" stroke="#8a9492" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="294" y="512" text-anchor="end" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#5b6865">공통 GND</text>
+<circle cx="364" cy="538" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="377" y="542" text-anchor="start" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">VIN</text>
+<circle cx="496" cy="118" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="122" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D12</text>
+<line x1="516" y1="118" x2="556" y2="118" stroke="#b3402a" stroke-width="2"/>
+<polygon points="556,118 548,114 548,122" fill="#b3402a"/>
+<text x="566" y="117" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">팬</text>
+<text x="566" y="130" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">MOSFET 경유, HIGH = ON</text>
+<circle cx="496" cy="148" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="152" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D11</text>
+<line x1="516" y1="148" x2="556" y2="148" stroke="#b3402a" stroke-width="2"/>
+<polygon points="556,148 548,144 548,152" fill="#b3402a"/>
+<text x="566" y="147" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">DFPlayer RX</text>
+<text x="566" y="160" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">1kΩ 직렬</text>
+<circle cx="496" cy="178" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="182" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D10</text>
+<line x1="516" y1="178" x2="556" y2="178" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="516,178 524,174 524,182" fill="#1c5a8a"/>
+<text x="566" y="182" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">DFPlayer TX</text>
+<circle cx="496" cy="208" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="212" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D9</text>
+<line x1="516" y1="208" x2="556" y2="208" stroke="#b3402a" stroke-width="2"/>
+<polygon points="556,208 548,204 548,212" fill="#b3402a"/>
+<text x="566" y="212" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">RGB R</text>
+<circle cx="496" cy="238" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="242" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D8</text>
+<line x1="516" y1="238" x2="556" y2="238" stroke="#b3402a" stroke-width="2"/>
+<polygon points="556,238 548,234 548,242" fill="#b3402a"/>
+<text x="566" y="242" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">RGB G</text>
+<circle cx="496" cy="268" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="272" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D7</text>
+<line x1="516" y1="268" x2="556" y2="268" stroke="#b3402a" stroke-width="2"/>
+<polygon points="556,268 548,264 548,272" fill="#b3402a"/>
+<text x="566" y="272" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">RGB B</text>
+<circle cx="496" cy="298" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="302" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D6</text>
+<line x1="516" y1="298" x2="556" y2="298" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="516,298 524,294 524,302" fill="#1c5a8a"/>
+<text x="566" y="302" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">버튼 종료</text>
+<circle cx="496" cy="328" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="332" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D5</text>
+<line x1="516" y1="328" x2="556" y2="328" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="516,328 524,324 524,332" fill="#1c5a8a"/>
+<text x="566" y="332" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">버튼 연속</text>
+<circle cx="496" cy="358" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="362" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D4</text>
+<line x1="516" y1="358" x2="556" y2="358" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="516,358 524,354 524,362" fill="#1c5a8a"/>
+<text x="566" y="357" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">DFPlayer BUSY</text>
+<text x="566" y="370" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">LOW = 재생 중</text>
+<circle cx="496" cy="388" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="392" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D3</text>
+<line x1="516" y1="388" x2="556" y2="388" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="516,388 524,384 524,392" fill="#1c5a8a"/>
+<text x="566" y="392" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">버튼 타이머2</text>
+<circle cx="496" cy="418" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="422" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">D2</text>
+<line x1="516" y1="418" x2="556" y2="418" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="516,418 524,414 524,422" fill="#1c5a8a"/>
+<text x="566" y="417" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#17201e">버튼 타이머1</text>
+<text x="566" y="430" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">버튼 반대쪽은 GND, 내부 풀업</text>
+<circle cx="496" cy="448" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="452" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">GND</text>
+<line x1="516" y1="448" x2="556" y2="448" stroke="#8a9492" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="566" y="452" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#5b6865">공통 GND</text>
+<circle cx="496" cy="478" r="6" fill="#123d5f" stroke="#5d86a8" stroke-width="1.5"/>
+<text x="483" y="482" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff" opacity="0.55">RST</text>
+<circle cx="496" cy="508" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="512" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">RX0</text>
+<line x1="516" y1="508" x2="556" y2="508" stroke="#8a9492" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="566" y="507" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#5b6865">USB 시리얼</text>
+<text x="566" y="520" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="10.5" fill="#5b6865">115200, a/b/c/d = 버튼 4개</text>
+<circle cx="496" cy="538" r="6" fill="#e2b54a" stroke="#8a6a1c" stroke-width="1.5"/>
+<text x="483" y="542" text-anchor="end" font-family="Consolas,Menlo,'Courier New',monospace" font-size="12" font-weight="700" fill="#ffffff">TX1</text>
+<line x1="516" y1="538" x2="556" y2="538" stroke="#8a9492" stroke-width="1.5" stroke-dasharray="3 3"/>
+<text x="566" y="542" text-anchor="start" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="13" font-weight="700" fill="#5b6865">USB 시리얼</text>
+<line x1="28" y1="598" x2="62" y2="598" stroke="#1c5a8a" stroke-width="2"/>
+<polygon points="62,598 54,594 54,602" fill="#1c5a8a"/>
+<text x="72" y="602" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#17201e">입력 (Nano 로 들어옴)</text>
+<line x1="267" y1="598" x2="301" y2="598" stroke="#b3402a" stroke-width="2"/>
+<polygon points="267,598 275,594 275,602" fill="#b3402a"/>
+<text x="311" y="602" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#17201e">출력 (Nano 에서 나감)</text>
+<line x1="506" y1="598" x2="540" y2="598" stroke="#1f7a52" stroke-width="2"/>
+<polygon points="540,598 532,594 532,602" fill="#1f7a52"/>
+<polygon points="506,598 514,594 514,602" fill="#1f7a52"/>
+<text x="550" y="602" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="12" fill="#17201e">I2C</text>
+<text x="28" y="626" font-family="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif" font-size="11.5" fill="#5b6865">릴레이 모듈 · LCD · DFPlayer 의 VCC 와 GND 는 5V 전원과 공통 GND 에 연결한다. 쓸 수 있는 18핀 중 17핀을 쓰고 D13 만 남는다.</text>
+</svg>
