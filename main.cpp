@@ -31,6 +31,7 @@
 
   동작
     대기(IDLE)      : RGB 흰색. LCD에 타이머1/타이머2 시간과 온도 상태(HOT/COLD)
+                      DFPlayer 미연결이면 첫 줄에 "DFERR" 추가 표시
     타이머1/타이머2 : 누르는 즉시 시퀀스 시작 (시간은 TIMER1_SEC / TIMER2_SEC)
     연속            : 같은 시퀀스, 분무 시간 제한 없음 (종료 버튼으로만 끝남)
     종료            : 어느 단계에서든 즉시 종료 → 0002 → 대기
@@ -63,6 +64,11 @@
     뜨거운 쪽 : 단락은 없다고 가정하고 "온도 초과"로 간주 → 130도 이상과 똑같이 취급
                 LCD 온도 자리에 "HOT". 첫 시작이든 재시작이든 예열 없이 바로 분무
     차가운 쪽 : 단선. LCD "NTC ERROR", 버튼을 눌러도 시작하지 않음 (대기 유지)
+
+  DFPlayer 연결 실패 (모듈 무응답, SD 카드 없음)
+    멈추지 않고 안내 음성 없이 동작. LCD 대기 화면에 "DFERR" 표시
+    대기 중 DF_RETRY_MS(10초)마다 리셋 명령을 보내 재연결 시도 → 응답이 오면 자동 복구
+    동작 중에 끊긴 경우(SD 제거, 안내 재생에 응답 없음)도 같은 방식으로 재시도
 
   시리얼(115200, Newline) 명령
     a : 타이머1     b : 타이머2     c : 연속     d : 종료   (버튼 4개와 동일)
@@ -121,6 +127,7 @@
 #define TRACK_MIST_STOP      2         // "분무를 종료합니다."
 #define TRACK_PREHEAT        3         // "예열을 시작합니다."
 #define ANNOUNCE_TIMEOUT     8000UL    // 안내 재생 끝 감지 실패 시 최대 대기(ms)
+#define DF_RETRY_MS          10000UL   // DFPlayer 미연결 시 재연결 시도 주기(ms). 모듈 부팅 시간(1~3초)보다 길어야 함
 #define DEBOUNCE_MS          50
 
 enum LedColor  { OFF, RED, GREEN, BLUE, WHITE };
@@ -134,6 +141,10 @@ DFRobotDFPlayerMini df;
 LiquidCrystal_I2C lcd(LCD_ADDR, 16, 2);
 
 int volume = 30;
+
+// DFPlayer 사용 가능 여부. false면 안내 음성을 생략하고 대기 중에 주기적으로 재연결 시도
+bool          dfReady      = false;
+unsigned long dfRetryMs    = 0;       // 마지막 연결 시도 시각
 
 // ---------------- 상태 ----------------
 RunState      state        = IDLE;
@@ -179,6 +190,10 @@ void startMist();
 void enterFault(FaultCode f);
 void announce(int track);
 void updateAnnounce();
+void dfSendRaw(uint8_t cmd, uint16_t param);
+void dfOnline();
+void dfLost(const __FlashStringHelper* why);
+void updateDf();
 void updateTemp(bool force);
 void reportNtc();
 void updateRun();
@@ -230,19 +245,21 @@ void setup() {
   Serial.println(F("\n=== 네뷸라이저 컨트롤러 ==="));
 
   Serial.println(F("DFPlayer 초기화 중..."));
-  if (!df.begin(dfSerial, true, true)) {
-    Serial.println(F("[ERR] DFPlayer 연결 실패 - 배선/SD카드 확인"));
+  if (df.begin(dfSerial, true, true)) {
+    Serial.println(F("[OK] DFPlayer 연결됨"));
+    df.setTimeOut(500);
+    df.outputDevice(DFPLAYER_DEVICE_SD);
+    df.EQ(DFPLAYER_EQ_NORMAL);
+    df.volume(volume);
+    dfReady = true;
+  } else {
+    // 멈추지 않고 안내 음성 없이 진행. 대기 중에 updateDf()가 주기적으로 재연결 시도
+    Serial.println(F("[ERR] DFPlayer 연결 실패 - 음성 없이 진행, 주기적으로 재연결 시도 (배선/SD카드 확인)"));
     lcdLine(0, "DFPLAYER ERROR");
     lcdLine(1, "CHECK SD CARD");
-    // 오류 표시: 빨강/파랑 교대 깜빡임 (버튼은 동작 안 함)
-    while (true) { setLed(RED); delay(300); setLed(BLUE); delay(300); }
+    delay(1500);
   }
-  Serial.println(F("[OK] DFPlayer 연결됨"));
-
-  df.setTimeOut(500);
-  df.outputDevice(DFPLAYER_DEVICE_SD);
-  df.EQ(DFPLAYER_EQ_NORMAL);
-  df.volume(volume);
+  dfRetryMs = millis();
 
   updateTemp(true);
   Serial.print(F("현재 온도: ")); printTemp(); Serial.println();
@@ -269,6 +286,18 @@ void loop() {
     uint8_t type = df.readType();
     int value = df.read();
     printDetail(type, value);
+    switch (type) {
+      case DFPlayerCardOnline:        // 리셋(재연결 시도) 또는 모듈 재시작 뒤에 오는 응답
+      case DFPlayerUSBOnline:
+      case DFPlayerCardUSBOnline:
+      case DFPlayerCardInserted:
+        dfOnline();
+        break;
+      case DFPlayerCardRemoved:
+        dfLost(F("SD 제거"));
+        break;
+      default: break;
+    }
     if (!annDone) {
       // 재생 완료 이벤트는 중복으로 오기도 해서, 새 안내 시작 직후의 것은 무시
       if (type == DFPlayerPlayFinished && millis() - annStartMs > 500) annDone = true;
@@ -277,6 +306,7 @@ void loop() {
   }
 
   updateAnnounce();
+  updateDf();
   updateRun();
   updateOutputs();
   updateLed();
@@ -476,7 +506,7 @@ void updateRun() {
 
 // ---------------- 안내 음성 ----------------
 void announce(int track) {
-  annDone     = false;
+  annDone     = !dfReady;             // DFPlayer가 없으면 기다리지 않고 바로 다음 단계로
   annBusySeen = false;
   annStartMs  = millis();
   playTrack(track);
@@ -491,7 +521,54 @@ void updateAnnounce() {
   if (busy) annBusySeen = true;
   else if (annBusySeen && elapsed > 300) { annDone = true; return; }
 
-  if (elapsed >= ANNOUNCE_TIMEOUT) annDone = true;
+  if (elapsed >= ANNOUNCE_TIMEOUT) {
+    annDone = true;
+    // 재생 완료 이벤트도 BUSY 신호도 없었음 → DFPlayer가 응답하지 않는 것으로 봄
+    if (!annBusySeen) dfLost(F("안내 재생 응답 없음"));
+  }
+}
+
+// ---------------- DFPlayer 연결 관리 ----------------
+// 명령 프레임을 직접 전송 (응답 요청 없음, 약 10ms).
+// 라이브러리 함수는 이전 명령의 응답을 기다리며 최대 0.5초 멈출 수 있어서,
+// 재연결 경로에서는 loop가 멈추지 않도록 이쪽을 사용
+void dfSendRaw(uint8_t cmd, uint16_t param) {
+  uint8_t f[10] = {0x7E, 0xFF, 0x06, cmd, 0x00,
+                   (uint8_t)(param >> 8), (uint8_t)param, 0, 0, 0xEF};
+  uint16_t sum = 0;
+  for (uint8_t i = 1; i <= 6; i++) sum += f[i];
+  sum = 0 - sum;
+  f[7] = (uint8_t)(sum >> 8);
+  f[8] = (uint8_t)sum;
+  dfSerial.write(f, sizeof(f));
+}
+
+// 연결 확인됨. 리셋 직후 모듈 기본값이 SD 카드/EQ 표준이라 볼륨만 다시 맞춤
+void dfOnline() {
+  dfSendRaw(0x06, (uint16_t)volume);
+  if (!dfReady) Serial.println(F("[OK] DFPlayer 연결됨"));
+  dfReady = true;
+}
+
+void dfLost(const __FlashStringHelper* why) {
+  if (!dfReady) return;
+  dfReady   = false;
+  annDone   = true;                   // 재생 중이던 안내를 기다리지 않음
+  dfRetryMs = millis();
+  Serial.print(F("[ERR] DFPlayer 끊김 (")); Serial.print(why);
+  Serial.println(F(") - 음성 없이 진행, 대기 중에 재연결 시도"));
+}
+
+// DFPlayer가 준비되지 않았으면 대기 중에 주기적으로 리셋 명령을 보냄.
+// 모듈이 살아 있으면 1~3초 뒤 "카드 온라인" 응답이 오고, loop()가 그걸 받아 dfOnline() 호출.
+// 응답을 여기서 기다리지 않으므로 버튼이 멈추지 않음. 동작 중에는 시도하지 않음
+void updateDf() {
+  if (dfReady || state != IDLE) return;
+  unsigned long now = millis();
+  if (now - dfRetryMs < DF_RETRY_MS) return;
+  dfRetryMs = now;
+  Serial.println(F("[DF] 재연결 시도"));
+  dfSendRaw(0x0C, 0);
 }
 
 // ---------------- 출력 ----------------
@@ -567,8 +644,9 @@ void updateLcd() {
 
   switch (state) {
     case IDLE:
-      if (sensorOpen()) strcpy_P(l1, PSTR("NTC ERROR"));
-      else              snprintf_P(l1, sizeof(l1), PSTR("READY       %s"), ts);
+      if (sensorOpen())  strcpy_P(l1, PSTR("NTC ERROR"));
+      else if (!dfReady) snprintf_P(l1, sizeof(l1), PSTR("READY DFERR %s"), ts);   // 음성 없음
+      else               snprintf_P(l1, sizeof(l1), PSTR("READY       %s"), ts);
       snprintf_P(l2, sizeof(l2), PSTR("T1%2u:%02u T2%2u:%02u"),
                  (unsigned)(TIMER1_SEC / 60), (unsigned)(TIMER1_SEC % 60),
                  (unsigned)(TIMER2_SEC / 60), (unsigned)(TIMER2_SEC % 60));
@@ -646,6 +724,7 @@ void printTemp() {
 }
 
 void playTrack(int n) {
+  if (!dfReady) { Serial.println(F("  (DFPlayer 미연결 - 음성 생략)")); return; }
   if (n < 1) n = 1;
   if (n > 3000) n = 3000;
   df.playMp3Folder(n);
@@ -668,14 +747,15 @@ void handleCommand(String cmd) {
     case 'C': case 'c': runStart(MODE_CONT, F("시리얼")); break;
     case 'D': case 'd': runStop(F("시리얼")); break;
     case 'i': case 'I': printStatus(); break;
+    // DFPlayer 미연결이면 값만 바꿔 두고, 재연결될 때 dfOnline()이 전송
     case '+':
-      volume = min(30, volume + 1); df.volume(volume);
+      volume = min(30, volume + 1); if (dfReady) df.volume(volume);
       Serial.print(F("볼륨: ")); Serial.println(volume); break;
     case '-':
-      volume = max(0, volume - 1); df.volume(volume);
+      volume = max(0, volume - 1); if (dfReady) df.volume(volume);
       Serial.print(F("볼륨: ")); Serial.println(volume); break;
     case 'v': case 'V':
-      volume = constrain(cmd.substring(1).toInt(), 0, 30); df.volume(volume);
+      volume = constrain(cmd.substring(1).toInt(), 0, 30); if (dfReady) df.volume(volume);
       Serial.print(F("볼륨: ")); Serial.println(volume); break;
     default:
       Serial.println(F("알 수 없는 명령 (a, b, c, d, i)"));
@@ -705,7 +785,8 @@ void printStatus() {
   Serial.print(F(" | 온도 "));
   printTemp();
   Serial.print(F(" | 릴레이 ")); Serial.print(isRunning() ? F("ON") : F("OFF"));
-  Serial.print(F(" | 볼륨 ")); Serial.println(volume);
+  Serial.print(F(" | 볼륨 ")); Serial.print(volume);
+  Serial.println(dfReady ? F(" | 음성 OK") : F(" | 음성 없음(DFPlayer 미연결)"));
 }
 
 void printDetail(uint8_t type, int value) {
