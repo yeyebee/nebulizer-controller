@@ -111,6 +111,7 @@ mp3/              SD 카드에 그대로 복사하는 안내 음성 3종
 docs/             개발 로그와 설계 문서
 docs/wiring.svg   핀 결선도 (같은 그림의 PNG: wiring.png)
 docs/card.html    결선 카드와 동작 시뮬레이터 (브라우저로 연다)
+docs/blog-post.md 블로그 게시글 원고 (concept.png, card-sim.png 는 이 글에 쓰는 그림)
 ```
 
 ## 빌드 · 업로드
