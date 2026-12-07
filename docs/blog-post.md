@@ -24,6 +24,7 @@ LCD 오른쪽에 버튼 4개와 스피커가 있다.*
 - 저장소: <https://github.com/yeyebee/nebulizer-controller>
 - 결선·동작 카드: [`docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html).
   내려받아 브라우저로 열면 핀을 눌러 보고 시퀀스를 직접 돌려 볼 수 있다.
+- 제작 영상: <https://youtu.be/V19aDINviL8> (약 1시간 5분)
 
 ---
 
@@ -45,6 +46,11 @@ LCD 오른쪽에 버튼 4개와 스피커가 있다.*
 쓸 수 있는 18핀 가운데 17핀을 쓴다. LCD 를 병렬로 붙이면 핀이 모자라서 I2C 백팩으로 정했다.
 하나 남는 D13 은 리셋 직후 부트로더가 깜빡이는 핀이라 일부러 비웠다. 릴레이나 조명을 물리면
 전원을 넣을 때마다 출력이 튄다.
+
+[![제작 영상](https://img.youtube.com/vi/V19aDINviL8/maxresdefault.jpg)](https://youtu.be/V19aDINviL8)
+
+*제작 영상(약 1시간 5분). 작업대에서 부품을 배선하고 점검하는 과정을 담았다. 완성품이 동작하는 장면은
+[1시간 0분 25초 무렵부터](https://youtu.be/V19aDINviL8?t=3625) 나온다. 그림을 누르면 유튜브로 이동한다.*
 
 ## 동작 순서
 
@@ -214,3 +220,4 @@ LCD 도 같은 기준을 쓴다. 온도를 숫자로 보여 주지 않고 `HOT` 
 - [온도 감지와 예열 판정](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/temperature-sensing.md): 환산식, 환산표, 판정 규칙
 - [하드웨어](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/hardware.md): BOM, 핀 배치, 배선 주의사항
 - [결선·동작 카드 `docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html): 핀 결선과 동작 시뮬레이터
+- [제작 영상](https://youtu.be/V19aDINviL8): 배선 작업부터 완성품 동작까지 (약 1시간 5분)
