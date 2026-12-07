@@ -16,8 +16,8 @@
 이 글은 그 과정을 정리한 것이다.
 
 - 저장소: <https://github.com/yeyebee/nebulizer-controller>
-- 결선·동작 카드 (핀을 눌러 보고 시퀀스를 직접 돌려 보는 페이지): <https://claude.ai/artifact/AAefbrmsRKEsbsFY7nxT4h>
-- 카드 원본 HTML: [`docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html)
+- 결선·동작 카드: [`docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html).
+  내려받아 브라우저로 열면 핀을 눌러 보고 시퀀스를 직접 돌려 볼 수 있다.
 
 ---
 
@@ -51,10 +51,10 @@
 
 종료 버튼은 어느 단계에서든 즉시 대기 상태로 돌아간다.
 
-[![결선·동작 카드의 동작 시뮬레이터](https://raw.githubusercontent.com/yeyebee/nebulizer-controller/main/docs/card-sim.png)](https://claude.ai/artifact/AAefbrmsRKEsbsFY7nxT4h)
+[![결선·동작 카드의 동작 시뮬레이터](https://raw.githubusercontent.com/yeyebee/nebulizer-controller/main/docs/card-sim.png)](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html)
 
 *결선·동작 카드의 시뮬레이터에서 타이머1 을 누르고 분무 단계까지 간 화면. LCD 문구와 출력은 펌웨어와
-같은 순서로 바뀐다. [카드 열기](https://claude.ai/artifact/AAefbrmsRKEsbsFY7nxT4h)*
+같은 순서로 바뀐다. 카드는 [`docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html) 에 있다.*
 
 | 상태 | RGB | LCD | 릴레이 1·2 | 팬 | 조명 |
 |---|---|---|---|---|---|
@@ -207,4 +207,4 @@ LCD 도 같은 기준을 쓴다. 온도를 숫자로 보여 주지 않고 `HOT` 
 - [개발 로그](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/devlog.md): 날짜순 기록
 - [온도 감지와 예열 판정](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/temperature-sensing.md): 환산식, 환산표, 판정 규칙
 - [하드웨어](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/hardware.md): BOM, 핀 배치, 배선 주의사항
-- [결선·동작 카드](https://claude.ai/artifact/AAefbrmsRKEsbsFY7nxT4h), 원본은 [`docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html)
+- [결선·동작 카드 `docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html): 핀 결선과 동작 시뮬레이터
