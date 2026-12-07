@@ -11,11 +11,8 @@ RGB 상태등, 1602 LCD 로 알려 준다.
 제작 과정은 [영상](https://youtu.be/V19aDINviL8)(약 1시간 5분)으로 남겼다. 완성품이 동작하는 장면은
 [1시간 0분 25초 무렵부터](https://youtu.be/V19aDINviL8?t=3625) 나온다.
 
-이 저장소의 알맹이는 시퀀스가 아니라 **예열 완료 판정**이다. 처음에는 "180초 기다리기" 였던
-예열을 NTC 온도 판정으로 바꿨는데, 이 장치는 동작 중에 센서가 잴 수 있는 범위(약 202℃)를
-넘어 버린다. 값을 못 읽는 상태를 "오류"로 볼지 "충분히 뜨겁다"로 볼지 정리한 내용이
-[`docs/temperature-sensing.md`](./docs/temperature-sensing.md) 이고, 거기까지 간 과정을
-날짜순으로 적은 것이 [`docs/devlog.md`](./docs/devlog.md) 다.
+만들면서 겪은 일은 [`docs/devlog.md`](./docs/devlog.md) 에 날짜순으로 적었고, 온도 환산과 예열 판정
+규칙은 [`docs/temperature-sensing.md`](./docs/temperature-sensing.md) 에 있다.
 
 ---
 
@@ -73,12 +70,11 @@ LCD 에는 온도를 숫자로 보여 주지 않는다. 130℃ 를 기준으로 
 예열 중에는 `HEATING.` → `HEATING..` → `HEATING...` 이 순환한다. 숫자는 시리얼 로그로만 나온다.
 DFPlayer 가 연결되지 않은 동안에는 대기 화면이 `READY DFERR COLD` 로 바뀐다.
 
+온도는 예열 완료 판정에만 쓴다. 130℃ 에 도달한 뒤(분무 안내, 타이머 진행 중)에는 온도값도 센서 상태도
+보지 않는다.
+
 ## 눈여겨볼 설계
 
-- **온도는 예열 완료 판정에만 쓴다.** 130℃ 에 도달한 뒤(분무 안내, 타이머 진행 중)에는 온도값도
-  센서 상태도 보지 않는다. 동작 중에 센서 범위를 넘는 것이 이 장치의 정상 상태이기 때문이다.
-- **측정 범위 초과 = `HOT`.** 뜨거운 쪽으로 범위를 벗어난 값은 오류가 아니라 "130℃ 이상" 과 똑같이
-  취급한다. 차가운 쪽으로 벗어난 값(단선)만 오류다. 근거는 [`docs/temperature-sensing.md`](./docs/temperature-sensing.md).
 - **출력은 한 곳에서 상태로부터만 계산한다.** `updateOutputs()` 가 매 루프 `state` 를 보고 릴레이 · 팬 ·
   조명을 다시 쓴다. 어떤 경로로 빠져나가든 동작 중이 아니면 출력이 꺼진다.
 - **안내 음성의 끝을 세 겹으로 잡는다.** DFPlayer 의 재생 완료 이벤트, BUSY 핀, 8초 타임아웃.
@@ -107,7 +103,7 @@ DFPlayer 가 연결되지 않은 동안에는 대기 화면이 `READY DFERR COLD
 ## 읽는 순서
 
 1. [`docs/devlog.md`](./docs/devlog.md) — 시간 기반 예열에서 지금 구조까지, 날짜순 개발 로그
-2. [`docs/temperature-sensing.md`](./docs/temperature-sensing.md) — **NTC 환산, 측정 범위, 판정 규칙.** 이 프로젝트의 핵심
+2. [`docs/temperature-sensing.md`](./docs/temperature-sensing.md) — NTC 환산, 측정 범위, 판정 규칙과 그 한계
 3. [`docs/hardware.md`](./docs/hardware.md) — BOM, 핀 배치, 배선 주의사항
 
 ## 저장소 구조
@@ -154,9 +150,12 @@ arduino-cli upload  --fqbn arduino:avr:nano -p COM3 build/nebulizer
 - **온도 상수는 이 개체의 값이다.** NTC 10kΩ / B3950, 고정 저항 9.1kΩ, NTC 가 5V 쪽에 있는 분압.
   센서나 저항이 다르면 `NTC_R25` · `NTC_BETA` · `NTC_R_SERIES` · `NTC_ON_HIGH_SIDE` 를 다시 맞춰야 한다.
 - **130℃ 와 60 · 120초는 이 장치에 맞춘 값이다.** `TEMP_TARGET_C`, `TIMER1_SEC`, `TIMER2_SEC`.
-- **펌웨어에는 과열 차단이 없다.** 넣었다가 뺐다. 정상 동작 온도가 센서 범위를 넘는 장치라서
-  펌웨어로는 "과열" 을 가려낼 수 없기 때문이다. 가열부에는 온도 퓨즈 같은 **하드웨어 보호가 따로
-  있어야 한다.**
+- **센서 회로가 동작 온도를 재지 못한다.** 9.1kΩ 분압으로는 약 202℃ 까지만 읽히는데 장치는 동작 중에
+  그보다 뜨거워진다. 펌웨어는 뜨거운 쪽으로 범위를 벗어난 값을 "130℃ 이상" 으로 처리해 넘어간다.
+  회로의 한계를 고친 것이 아니며, 고치려면 고정 저항을 낮춰야 한다.
+  자세한 내용은 [`docs/temperature-sensing.md`](./docs/temperature-sensing.md).
+- **펌웨어에는 과열 차단이 없다.** 넣었다가 뺐다. 위와 같은 이유로 펌웨어는 과열과 센서 단락을
+  가려내지 못한다. 가열부에는 온도 퓨즈 같은 **하드웨어 보호가 따로 있어야 한다.**
 - **회로도 · 기구물은 포함되어 있지 않다.** 핀 배치 표만 있다. 릴레이에 무엇을 물리는지도 이 저장소
   범위 밖이다.
 - **인증받은 제품이 아니다.** 개인 제작 장치의 제어 펌웨어다.
