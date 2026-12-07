@@ -2,13 +2,19 @@
 
 2026-12-07 · Arduino Nano · NTC · DFPlayer Mini · 1602 LCD
 
+![완성한 안과용 네뷸라이저 시제품](https://raw.githubusercontent.com/yeyebee/nebulizer-controller/main/docs/output.png)
+
+*완성한 시제품. 전면 LCD 에 대기 화면(`READY COLD` / `T1 1:00 T2 2:00`)이 떠 있고 상태등은 흰색이다.
+LCD 오른쪽에 버튼 4개와 스피커가 있다.*
+
+안과용 네뷸라이저 시제품의 컨트롤러를 Arduino Nano 로 만들었다. 버튼을 누르면 예열 → 분무 → 종료가
+순서대로 진행되고, 진행 상황은 음성 안내와 RGB 상태등, 1602 LCD 로 알려 준다.
+
 ![안과용 네뷸라이저 시제품 디자인 콘셉트](https://raw.githubusercontent.com/yeyebee/nebulizer-controller/main/docs/concept.png)
 
 *시제품 디자인 콘셉트. 기능 요구사항을 바탕으로 그린 예상 이미지다.*
 
-안과용 네뷸라이저 시제품의 컨트롤러를 Arduino Nano 로 만들었다. 콘셉트에 적힌 1분 · 2분 타이머와
-시작 · 종료 음성 안내가 이 컨트롤러가 맡는 부분이다. 버튼을 누르면 예열 → 분무 → 종료가 순서대로
-진행되고, 진행 상황은 음성 안내와 RGB 상태등, 1602 LCD 로 알려 준다.
+콘셉트에 적힌 1분 · 2분 타이머와 시작 · 종료 음성 안내가 이 컨트롤러가 맡는 부분이다.
 
 시퀀스 자체는 단순하다. 시간이 걸린 곳은 **예열이 끝났는지 판정하는 부분**이었다. 처음에는
 "180초 기다리기" 였던 예열을 NTC 온도 센서로 바꿨는데, 이 장치는 동작 중에 센서가 잴 수 있는
