@@ -73,6 +73,17 @@ DFPlayer 가 연결되지 않은 동안에는 대기 화면이 `READY DFERR COLD
 온도는 예열 완료 판정에만 쓴다. 130℃ 에 도달한 뒤(분무 안내, 타이머 진행 중)에는 온도값도 센서 상태도
 보지 않는다.
 
+### 동작 장면
+
+완성품에서 타이머1 을 눌러 한 번 돌렸을 때의 모습이다.
+
+| 대기 | 예열 | 분무 |
+|:---:|:---:|:---:|
+| ![대기 중인 전면 패널](./docs/showcase/01-ready.jpg) | ![예열 중인 전면 패널](./docs/showcase/02-preheat.jpg) | ![분무 중인 전면 패널](./docs/showcase/03-mist-lcd.jpg) |
+| 흰색 상태등, `READY COLD` | 빨간 상태등, `TIMER1 PREHEAT` | 초록 상태등, 남은 시간 `LEFT 00:22` |
+| ![분무 중인 고글 거치부](./docs/showcase/04-mist-chamber.jpg) | ![거치부 위로 피어오르는 안개](./docs/showcase/05-mist-fog.jpg) | ![종료 3초 전의 전체 모습](./docs/showcase/06-mist-wide.jpg) |
+| 분무 중인 고글 거치부 | 거치부 위로 피어오르는 안개 | 종료 3초 전 (`LEFT 00:03`) |
+
 ## 눈여겨볼 설계
 
 - **출력은 한 곳에서 상태로부터만 계산한다.** `updateOutputs()` 가 매 루프 `state` 를 보고 릴레이 · 팬 ·
@@ -112,6 +123,7 @@ docs/             개발 로그와 설계 문서
 docs/wiring.svg   핀 결선도 (같은 그림의 PNG: wiring.png)
 docs/card.html    결선 카드와 동작 시뮬레이터 (브라우저로 연다)
 docs/output.png   완성한 시제품 사진
+docs/showcase/    완성품 동작 장면 사진 (sequence.jpg 는 여섯 장을 한 장으로 모은 것)
 docs/blog-post.md 블로그 게시글 원고 (concept.png, card-sim.png 는 이 글에 쓰는 그림)
 ```
 

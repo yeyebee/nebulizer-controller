@@ -66,6 +66,11 @@ LCD 오른쪽에 버튼 4개와 스피커가 있다.*
 *작동 영상(4분 46초). 완성품에서 타이머1 을 눌러 예열 화면(`TIMER1 PREHEAT` / `HEATING...`)이 뜨는 모습부터
 끝나고 대기 화면으로 돌아오기까지 나온다. 그림을 누르면 유튜브로 이동한다.*
 
+![대기 · 예열 · 분무 때의 전면 패널과 분무 중인 고글 거치부](https://raw.githubusercontent.com/yeyebee/nebulizer-controller/main/docs/showcase/sequence.jpg)
+
+*작동 영상에서 뽑은 장면. 윗줄은 왼쪽부터 대기(흰색) · 예열(빨강) · 분무(초록) 때의 상태등과 LCD 다.
+아랫줄은 분무 중인 고글 거치부, 거치부 위로 피어오르는 안개, 종료 3초 전의 전체 모습이다.*
+
 [![결선·동작 카드의 동작 시뮬레이터](https://raw.githubusercontent.com/yeyebee/nebulizer-controller/main/docs/card-sim.png)](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html)
 
 *결선·동작 카드의 시뮬레이터에서 타이머1 을 누르고 분무 단계까지 간 화면. LCD 문구와 출력은 펌웨어와
