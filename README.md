@@ -8,6 +8,8 @@ RGB 상태등, 1602 LCD 로 알려 준다.
 
 *완성한 시제품. LCD 에 대기 화면(`READY COLD` / `T1 1:00 T2 2:00`)이 떠 있다.*
 
+동작하는 모습은 [1분 소개 영상](https://youtu.be/GKNxkSTJDFs)으로 볼 수 있다.
+
 제작 과정은 [영상](https://youtu.be/V19aDINviL8)(약 1시간 5분)으로 남겼다. 완성품이 동작하는 장면은
 [1시간 0분 25초 무렵부터](https://youtu.be/V19aDINviL8?t=3625) 나온다.
 
