@@ -21,6 +21,7 @@ LCD 오른쪽에 버튼 4개와 스피커가 있다.*
 - 저장소: <https://github.com/yeyebee/nebulizer-controller>
 - 결선·동작 카드: [`docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html).
   내려받아 브라우저로 열면 핀을 눌러 보고 시퀀스를 직접 돌려 볼 수 있다.
+- 소개 영상: <https://youtu.be/GKNxkSTJDFs> (1분)
 - 작동 영상: <https://youtu.be/SFfaa6FU-Cg> (4분 46초)
 - 제작 영상: <https://youtu.be/V19aDINviL8> (약 1시간 5분)
 
@@ -174,5 +175,6 @@ LCD 오른쪽에 버튼 4개와 스피커가 있다.*
 - [온도 감지와 예열 판정](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/temperature-sensing.md): 환산식, 환산표, 판정 규칙
 - [하드웨어](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/hardware.md): BOM, 핀 배치, 배선 주의사항
 - [결선·동작 카드 `docs/card.html`](https://github.com/yeyebee/nebulizer-controller/blob/main/docs/card.html): 핀 결선과 동작 시뮬레이터
+- [소개 영상](https://youtu.be/GKNxkSTJDFs): 대기부터 예열 · 분무 · 종료까지를 1분으로 줄인 영상
 - [작동 영상](https://youtu.be/SFfaa6FU-Cg): 완성품이 동작하는 모습 (4분 46초)
 - [제작 영상](https://youtu.be/V19aDINviL8): 배선 작업부터 완성품 동작까지 (약 1시간 5분)
